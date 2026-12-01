@@ -170,6 +170,7 @@ RENAME <OLD> > <NEW>            RENAME site-bb > site-b   (location typo fix)
 | `MOVE BAT-99 > site-b` | REJECT | Not in the kit. Add it with `fl add` |
 | `MOVE BAT-07 truck > site-b`, log says `site-a` | WARN, written + `from-mismatch` | Someone moved it without logging. Rejecting would throw away true information |
 | `MOVE BAT-07 > site-bb` (close to `site-b`) | CONFIRM, "did you mean site-b?" | Probable typo, caught before entry |
+| `MOVE BAT-07 > yoeng's bag` (nothing similar) | WARN, written + `new-location` | A new place, flagged. Changing: see below |
 | `MOVE BAT-07 > site-b` when already at `site-b` | CONFIRM | Probably moved away and back without being logged |
 | Same move, same person, within 2 minutes | IGNORED | Double tap |
 | `MOVE BAT-07` | REJECT, shows usage | |
@@ -177,8 +178,12 @@ RENAME <OLD> > <NEW>            RENAME site-bb > site-b   (location typo fix)
 CONFIRM asks `Log it anyway? [y/N]`. `--yes` answers yes; with no terminal the answer is no.
 Exit codes: `0` written or ignored, `1` rejected, `2` confirmation declined.
 
-Planned change: once locations are fixed nodes, an unknown destination (`yoeng's bag`) is a
-new *item* to create, not a new location.
+**Planned** (decided 2026-12-01): a destination that names no place and no item opens **Add
+item** before the move, with a **Location** toggle. On, it becomes a place. Off, it becomes a
+new item that can hold things, starting at the place the moved item is at; then the move goes
+ahead. An ID-shaped one (`DRN-03`) with no DRN kit opens it with the kind filled in. The
+same **Location** toggle is in the Menu's **+ Add items**. The bot only replies that the
+destination is unknown.
 
 ### Corrections never edit history
 
@@ -267,7 +272,7 @@ fl owner ivan            # OWNER teyr → Ivan (a name from the People list)
 
 ---
 
-## In the field (planned)
+## In the field
 
 | Piece | What it is |
 |---|---|
@@ -275,7 +280,7 @@ fl owner ivan            # OWNER teyr → Ivan (a name from the People list)
 | **Hub** | One laptop runs `field-ledger serve`: it serves the phone board, writes events and commits them. Give it a fixed address on the router (DHCP reservation), and set its clock to the right time. The audit's midnight and a time typed to the bot (`14:30`) are read in the ledger's `timezone` (`fl set timezone Asia/Singapore`), or the hub's own zone if that isn't set. **v0**: serves the board and takes its writes, including ones that waited on a phone (see "The hub" below) |
 | **Phones** | Open the board in a browser and add it to the home screen. Moves queue on the phone if the hub is unreachable and send when it's back. **v0**: yes; and on a phone added by QR code the board opens with no hub too (see "Phones offline") |
 | **Relay** | When phones can't reach the hub (company or public Wi-Fi, or no hub on site), moves go through the Telegram bot. The hub fetches them over outbound HTTPS. The bot carries moves; it is never the record. **v0**: yes (see "The relay") |
-| **Backup** | The hub pushes the ledger repo when it has internet |
+| **Backup** | The hub pushes the ledger repo when it has internet. **Planned** |
 
 ### The hub (v0)
 
@@ -515,13 +520,13 @@ Phones must already have the board installed. Moves go through the bot (see "The
 typed move has no time, the bot asks for one. A rough time beats none, and it's marked `prompted`
 (`now` isn't: it's exact).
 
-### v0 today
+### Fallbacks
 
 | Situation | What to do |
 |---|---|
 | No network at all | Every laptop logs to its own ledger repo. Afterwards: `git pull` in `ledger/` from the other laptop (or a USB `git bundle`); `fl` picks up the new event files on its next run |
 | An older ledger (SQLite only) | `fl merge other-laptop.db` copies its events in and writes them as event files |
-| Phones only | Type commands into chat or a notes app, then `fl import notes.txt` |
+| A phone without the board | Type commands into chat or a notes app, then `fl import notes.txt`. A phone with the board queues its moves or sends them through the bot (above) |
 
 `fl import` picks up UPPERCASE commands anywhere in a line, so a chat export line like
 `[17/10/26, 13:05] Teyr: MOVE BAT-07 > site-B` works and ordinary chat is skipped. Re-running
@@ -690,7 +695,8 @@ branch-gone: 1 (confirm with fl where, update with fl move <build> <location>) �
 It runs `git fetch --prune` first (`--no-fetch` skips it and works offline). Use a full clone:
 a shallow one breaks `merged-not-deleted`. On WSL, repos under `/mnt/c/...` work but Git is slower.
 
-Known gaps: `--prs glab` flags differ across glab versions (NEEDS VERIFICATION); `--prs gh` is
+Known gaps: GitLab support (`--prs glab`) is unverified: it hasn't been run against a real
+GitLab, and glab's JSON flag differs across versions. `--prs gh` is
 unit-tested but not yet run against a live repo; fork PRs are matched by branch name only.
 
 ---

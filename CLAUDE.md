@@ -76,6 +76,11 @@ security labels from a scanner (set by hand for now).
   comes from nowhere.
 - **ID-shaped destination** (`DRN-03`) that names no item: refused as a typo when that kit
   exists, asked once (CONFIRM) when it doesn't, then a known place. CLI and phone alike.
+- **Unknown destination** (Teyr, 2026-12-01; **not built yet**, replaces the CONFIRM above and
+  today's `new-location` WARN): opens Add item before the move, with a Location toggle. On: a
+  place. Off: a new item that can hold things, starting at the moved item's place. ID-shaped
+  (`DRN-03`, no DRN kit): kind filled in. The Menu's + Add items gets the same toggle. The
+  relay only replies "unknown". A new item always starts at a place, never inside a container.
 - **Readback:** every move echoes ID, name, where it was (the whole chain, innermost first) and
   the new location (`✓ BAT-12 · Blue 6S · was in CAS-01 in VAN-01 at hq → site-b`).
 - **Undo:** VOIDs every event of your own last command (they share a `batch`: a deploy, a kit,
@@ -113,7 +118,7 @@ security labels from a scanner (set by hand for now).
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install pytest
-.venv/bin/python -m pytest -q      # all green; the count only grows (210 on 2026-10-29)
+.venv/bin/python -m pytest -q      # all green; the count only grows (372 on 2026-12-01)
 ```
 
 - Every change keeps the whole suite green and adds tests for its own behaviour.
